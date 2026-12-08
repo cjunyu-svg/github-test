@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff6ea">
+  <title>課堂隨機抽籤輪盤</title>
+  <style>
+    :root{color-scheme:light;--ink:#26324b;--muted:#6f788b;--purple:#7055d8;--orange:#f4774d;--line:#e7e8ee;--paper:#fffdf8;--shadow:0 18px 55px #514a3b17}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:clamp(14px,3vw,34px);color:var(--ink);background:radial-gradient(ellipse at 4% 0%,#ffe1be 0,transparent 31rem),radial-gradient(ellipse at 100% 17%,#e6dcff 0,transparent 30rem),#f6f7fb;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;font-size:18px}
+    button,textarea,input,select{font:inherit}button{cursor:pointer}.page{width:min(1240px,100%);margin:auto}.hero{text-align:center;margin:4px auto 22px}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;color:#8f5427;background:#fff2df;font-size:.88rem;font-weight:800;letter-spacing:.04em}h1{margin:12px 0 7px;font-size:clamp(2rem,5vw,3.55rem);line-height:1.13;letter-spacing:-.04em}.hero p{margin:0;color:var(--muted);font-size:clamp(1rem,2vw,1.15rem)}
+    .class-bar{display:grid;grid-template-columns:minmax(160px,.8fr) minmax(170px,1fr) auto auto;gap:12px;align-items:end;margin-bottom:18px;padding:17px 20px;border:1px solid #fff;border-radius:20px;background:#ffffffdf;box-shadow:var(--shadow)}.field-label{display:block;margin-bottom:6px;font-size:.88rem;font-weight:800}.class-bar select,.class-bar input{width:100%;min-width:0;padding:10px 12px;border:2px solid var(--line);border-radius:12px;color:var(--ink);background:white}.class-bar select:focus,.class-bar input:focus,textarea:focus{border-color:#9584eb;box-shadow:0 0 0 4px #7158d81c;outline:none}.btn{min-height:46px;padding:9px 14px;border:2px solid #e4defa;border-radius:12px;color:var(--purple);background:#f7f4ff;font-weight:800;white-space:nowrap}.btn:hover{background:#eee9ff}.btn.primary{color:white;border-color:var(--purple);background:var(--purple)}.btn.primary:hover{background:#6047c7}.storage-note{grid-column:1/-1;margin:-3px 0 0;color:var(--muted);font-size:.82rem}
+    .layout{display:grid;grid-template-columns:minmax(300px,1fr) minmax(300px,.88fr);gap:20px;align-items:start}.panel{padding:clamp(18px,2.5vw,28px);border:1px solid #fff;border-radius:24px;background:var(--paper);box-shadow:var(--shadow)}.title-row{display:flex;align-items:center;gap:10px;margin:0 0 15px;font-size:1.3rem}.step{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 auto;border-radius:12px;color:white;background:var(--purple);font-size:.95rem}.hint{margin:-5px 0 12px 44px;color:var(--muted);font-size:.92rem}textarea{display:block;width:100%;min-height:235px;resize:vertical;padding:14px 16px;border:2px solid var(--line);border-radius:16px;color:var(--ink);background:white;line-height:1.65;outline:none}.roster-meta{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--muted);font-size:.88rem}.options{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:16px;background:white}.check{display:inline-flex;align-items:center;gap:9px;min-height:30px;font-weight:750;cursor:pointer}input[type=checkbox]{width:22px;height:22px;accent-color:var(--purple)}
+    .spin-button{width:100%;margin-top:18px;padding:15px 20px;border:0;border-radius:16px;color:#fff;background:linear-gradient(135deg,#ff9566,var(--orange));box-shadow:0 7px 0 #c84e32,0 13px 24px #ee68442e;font-size:1.25rem;font-weight:900;transition:transform .12s,box-shadow .12s}.spin-button:hover{filter:brightness(1.04);transform:translateY(-2px);box-shadow:0 9px 0 #c84e32,0 16px 26px #ee68442e}.spin-button:active{transform:translateY(4px);box-shadow:0 3px 0 #c84e32}.spin-button:disabled{cursor:wait;opacity:.72;transform:none}
+    .wheel-panel{text-align:center}.wheel-wrap{position:relative;width:min(100%,500px);margin:3px auto 5px;aspect-ratio:1}.wheel-wrap canvas{display:block;width:100%;height:100%;filter:drop-shadow(0 12px 14px #28204322)}.pointer{position:absolute;z-index:2;top:-3px;left:50%;width:0;height:0;transform:translateX(-50%);border-left:20px solid transparent;border-right:20px solid transparent;border-top:38px solid #f14f4f;border-bottom:0;filter:drop-shadow(0 3px 2px #633)}.wheel-center{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:76px;height:76px;transform:translate(-50%,-50%);border:6px solid #fff;border-radius:50%;color:#513aa9;background:linear-gradient(140deg,#fff7d8,#ffd98c);box-shadow:0 3px 10px #30264b33;font-weight:950;pointer-events:none}.picked{min-height:78px;display:grid;place-items:center;margin:10px 0 13px;padding:12px;border-radius:17px;color:#4e3aa2;background:#f2eeff;font-size:clamp(1.35rem,3vw,2rem);font-weight:950}.picked small{display:block;color:var(--muted);font-size:.8rem;font-weight:700}.status{min-height:47px;display:grid;place-items:center;padding:9px 12px;border-radius:13px;color:#687187;background:#f5f6fa;font-size:.94rem;font-weight:700;text-align:center}.status.success{color:#28664a;background:#dff5e9}.history-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:23px 0 10px}.history-head h3{margin:0;font-size:1.12rem}.history-count{padding:3px 10px;border-radius:99px;color:#5e4ab1;background:#f0edff;font-size:.84rem;font-weight:800}.history{display:grid;gap:8px;max-height:225px;overflow:auto;padding:0 3px 0 0}.history-row{display:flex;align-items:center;gap:11px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:#fff;text-align:left}.history-number{display:grid;place-items:center;width:31px;height:31px;flex:0 0 auto;border-radius:10px;color:#fff;background:#806bd9;font-size:.82rem;font-weight:900}.history-name{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:800}.history-time{color:var(--muted);font-size:.76rem;white-space:nowrap}.empty-history{padding:17px;border:1px dashed #dedbe8;border-radius:12px;color:#858da0;text-align:center;font-size:.9rem}.history-actions{display:flex;justify-content:space-between;gap:10px;margin-top:13px}.text-btn{padding:8px 10px;border:0;border-radius:10px;color:var(--muted);background:transparent;font-size:.88rem;font-weight:750}.text-btn:hover{color:var(--ink);background:#f1f0fb}.footnote{margin:14px 1px 0;color:var(--muted);font-size:.81rem;line-height:1.55}
+    @media(max-width:850px){.class-bar{grid-template-columns:1fr 1fr}.storage-note{grid-column:1/-1}.layout{grid-template-columns:1fr}.wheel-wrap{width:min(100%,470px)}}@media(max-width:520px){body{font-size:16px}.class-bar{grid-template-columns:1fr}.storage-note{grid-column:auto}.roster-meta{font-size:.78rem}.wheel-wrap{width:min(100%,390px)}.history-time{display:none}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero"><div class="eyebrow">🎒 教室互動小幫手</div><h1>課堂隨機抽籤輪盤</h1><p>轉動輪盤，看看今天幸運被抽中的同學是誰！</p></header>
+    <section class="class-bar" aria-label="班級資料管理">
+      <div><label class="field-label" for="class-select">目前班級</label><select id="class-select" aria-label="選擇班級"></select></div>
+      <div><label class="field-label" for="class-name">班級名稱</label><input id="class-name" type="text" maxlength="40" placeholder="例如：五年甲班"></div>
+      <button class="btn" id="new-class" type="button">＋ 新增班級</button>
+      <button class="btn primary" id="save-class" type="button">💾 儲存班級</button>
+      <p class="storage-note">班級名單與最後使用狀態會自動保存在這個瀏覽器中。</p>
+    </section>
+    <div class="layout">
+      <section class="panel" aria-labelledby="roster-title">
+        <h2 class="title-row" id="roster-title"><span class="step">1</span>設定抽籤名單</h2>
+        <p class="hint">每行一位學生，也可以用逗號分隔</p>
+        <label class="sr-only" for="roster">學生名單</label>
+        <textarea id="roster" spellcheck="false" placeholder="請貼上學生姓名，一行一位"></textarea>
+        <div class="roster-meta"><span id="student-count">共 0 位學生</span><span>同名學生會分別記錄</span></div>
+        <div class="options">
+          <label class="check" for="no-repeat"><input id="no-repeat" type="checkbox"> 已抽過不重複</label>
+          <label class="check" for="sound"><input id="sound" type="checkbox"> 🔊 輪盤音效</label>
+        </div>
+        <button class="spin-button" id="spin-button" type="button">🎡 開始抽籤</button>
+        <p class="footnote">不重複模式會把抽中的同學暫時移出輪盤；名單變更時會清除舊名單的抽籤紀錄。</p>
+      </section>
+      <section class="panel wheel-panel" aria-labelledby="wheel-title">
+        <h2 class="title-row" id="wheel-title"><span class="step">2</span>幸運抽籤輪盤</h2>
+        <div class="wheel-wrap"><div class="pointer" aria-hidden="true"></div><canvas id="wheel" aria-label="學生抽籤輪盤"></canvas><div class="wheel-center">抽籤</div></div>
+        <div class="picked" id="picked" aria-live="polite"><div><small>本次抽中</small>準備好了嗎？</div></div>
+        <div class="status" id="status" role="status" aria-live="polite">✨ 貼上名單，轉動輪盤抽出一位同學！</div>
+        <div class="history-head"><h3>📜 本班抽籤紀錄</h3><span class="history-count" id="history-count">0 位</span></div>
+        <div class="history" id="history" aria-live="polite"></div>
+        <div class="history-actions"><button class="btn" id="copy-results" type="button">📋 複製抽籤結果</button><button class="text-btn" id="reset-state" type="button">↻ 重置抽籤狀態</button></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const KEY = 'classroom-draw-wheel-v1';
+      const COLORS = ['#ffcf70','#ff9878','#a895f2','#6dc9b0','#6bb7eb','#ffb7cf','#a8d875','#f4a75d','#72d1d5','#d99ce5'];
+      const $ = selector => document.querySelector(selector);
+      const classSelect = $('#class-select'), className = $('#class-name'), roster = $('#roster');
+      const noRepeat = $('#no-repeat'), sound = $('#sound'), spinButton = $('#spin-button');
+      const wheel = $('#wheel'), ctx = wheel.getContext('2d');
+      const picked = $('#picked'), statusEl = $('#status'), historyEl = $('#history');
+      let drawing = false, rotation = 0, audioContext;
+
+      function makeProfile(name = '我的班級', list = '') {
+        return { id: (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`), name, roster: list, noRepeat: false, sound: false, drawnIds: [], history: [], lastPickedId: null, status: '✨ 貼上名單，轉動輪盤抽出一位同學！' };
+      }
+      function load() {
+        try {
+          const data = JSON.parse(localStorage.getItem(KEY) || 'null');
+          if (data && Array.isArray(data.classes) && data.classes.length) {
+            const classes = data.classes.map(p => ({ ...makeProfile(), ...p, drawnIds: Array.isArray(p.drawnIds) ? p.drawnIds : [], history: Array.isArray(p.history) ? p.history : [] }));
+            return { classes, activeId: classes.some(p => p.id === data.activeId) ? data.activeId : classes[0].id };
+          }
+        } catch (_) { /* 無法讀取時改用空白班級 */ }
+        const first = makeProfile('示範班級', Array.from({length:30},(_,i)=>`${String(i+1).padStart(2,'0')}號`).join('\n'));
+        return { classes: [first], activeId: first.id };
+      }
+      const state = load();
+      const active = () => state.classes.find(p => p.id === state.activeId) || state.classes[0];
+      function persist() { try { localStorage.setItem(KEY, JSON.stringify(state)); return true; } catch (_) { return false; } }
+      function studentsFromText(text = roster.value) { return text.split(/[\n,，、;；\t]+/).map(s=>s.trim()).filter(Boolean); }
+      function seatLabel(id) { return `${String(id + 1).padStart(2, '0')}號`; }
+      function setStatus(message, success = false, save = true) {
+        statusEl.textContent = message; statusEl.classList.toggle('success', success);
+        if (save && active()) { active().status = message; persist(); }
+      }
+      function syncFields() {
+        const p = active(); if (!p) return;
+        p.name = className.value.trim() || '未命名班級'; p.roster = roster.value;
+        p.noRepeat = noRepeat.checked; p.sound = sound.checked;
+        persist(); renderSelect();
+      }
+      function renderSelect() {
+        classSelect.replaceChildren();
+        state.classes.forEach(p => { const o=document.createElement('option'); o.value=p.id; o.textContent=p.name||'未命名班級'; o.selected=p.id===state.activeId; classSelect.append(o); });
+      }
+      function availableStudents() {
+        const p=active(), all=studentsFromText();
+        return all.map((name,id)=>({id,name})).filter(s=>!noRepeat.checked||!p.drawnIds.includes(s.id));
+      }
+      function drawWheel() {
+        const rect=wheel.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+        const size=Math.max(1,Math.floor(rect.width));
+        wheel.width=Math.round(size*dpr); wheel.height=Math.round(size*dpr);
+        ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,size,size);
+        const center=size/2, radius=size*.465, list=availableStudents();
+        ctx.save(); ctx.translate(center,center); ctx.rotate(rotation);
+        if (!list.length) {
+          ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fillStyle='#eeeaf9';ctx.fill();
+          ctx.strokeStyle='#fff';ctx.lineWidth=5;ctx.stroke();
+          ctx.fillStyle='#746b88';ctx.font=`800 ${Math.max(15,size*.045)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('沒有可抽名單',0,0);
+        } else {
+          const slice=Math.PI*2/list.length;
+          list.forEach((student,i)=>{
+            const start=-Math.PI/2+i*slice, end=start+slice;
+            ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,radius,start,end);ctx.closePath();ctx.fillStyle=COLORS[i%COLORS.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
+            const font=Math.max(9,Math.min(17,size*.33/list.length));
+            if(list.length<=72){const labelAngle=start+slice/2;ctx.save();ctx.rotate(labelAngle);ctx.translate(radius*.82,0);ctx.rotate(-labelAngle);ctx.fillStyle='#29334a';ctx.font=`900 ${font}px "Microsoft JhengHei",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(seatLabel(student.id),0,0);ctx.restore();}
+          });
+          ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.stroke();
+        }
+        ctx.restore();
+      }
+      function renderHistory() {
+        const list=active().history||[];
+        $('#history-count').textContent=`${list.length} 位`;
+        historyEl.replaceChildren();
+        if(!list.length){const empty=document.createElement('div');empty.className='empty-history';empty.textContent='還沒有抽籤紀錄';historyEl.append(empty);return;}
+        [...list].reverse().forEach((entry,index)=>{
+          const row=document.createElement('div');row.className='history-row';
+          const num=document.createElement('span');num.className='history-number';num.textContent=String(list.length-index).padStart(2,'0');
+          const name=document.createElement('span');name.className='history-name';name.textContent=`座號 ${entry.seat||seatLabel(entry.id)}・${entry.name}`;
+          const time=document.createElement('time');time.className='history-time';time.textContent=entry.time||'';
+          row.append(num,name,time);historyEl.append(row);
+        });
+      }
+      function renderProfile() {
+        const p=active();className.value=p.name||'';roster.value=p.roster||'';noRepeat.checked=Boolean(p.noRepeat);sound.checked=Boolean(p.sound);
+        $('#student-count').textContent=`共 ${studentsFromText().length} 位學生`;
+        const last=(p.history||[]).at(-1);
+        picked.innerHTML=last?`<div><small>本次抽中・座號 ${escapeHtml(last.seat||seatLabel(last.id))}</small>${escapeHtml(last.name)}</div>`:'<div><small>本次抽中</small>準備好了嗎？</div>';
+        setStatus(p.status||'✨ 貼上名單，轉動輪盤抽出一位同學！',false,false);
+        renderSelect();renderHistory();drawWheel();persist();
+      }
+      function escapeHtml(value) { const node=document.createElement('span');node.textContent=value;return node.innerHTML; }
+      function playTick() {
+        if(!sound.checked)return;
+        try{audioContext ||= new(window.AudioContext||window.webkitAudioContext)();if(audioContext.state==='suspended')audioContext.resume();const o=audioContext.createOscillator(),g=audioContext.createGain();o.type='sine';o.frequency.setValueAtTime(480+Math.random()*650,audioContext.currentTime);g.gain.setValueAtTime(.0001,audioContext.currentTime);g.gain.exponentialRampToValueAtTime(.055,audioContext.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+.085);o.connect(g).connect(audioContext.destination);o.start();o.stop(audioContext.currentTime+.09);}catch(_){/* 不支援音效時仍可抽籤 */}
+      }
+      function mod(a,n){return((a%n)+n)%n;}
+
+      classSelect.addEventListener('change',()=>{if(drawing)return;const next=classSelect.value;syncFields();state.activeId=next;persist();renderProfile();});
+      $('#new-class').addEventListener('click',()=>{if(drawing)return;syncFields();const p=makeProfile(`新班級 ${state.classes.length+1}`,'');state.classes.push(p);state.activeId=p.id;persist();renderProfile();className.focus();className.select();setStatus('已新增班級，請命名並貼上學生名單。',true);});
+      $('#save-class').addEventListener('click',()=>{syncFields();setStatus(`「${active().name}」已儲存。`,true);});
+      className.addEventListener('input',()=>syncFields());
+      roster.addEventListener('input',()=>{
+        const p=active();if(p.roster!==roster.value){p.drawnIds=[];p.history=[];p.lastPickedId=null;$('#student-count').textContent=`共 ${studentsFromText().length} 位學生`;picked.innerHTML='<div><small>本次抽中</small>名單已更新</div>';renderHistory();if(noRepeat.checked)p.status='名單已更新，舊名單的抽籤紀錄已清除。';}
+        syncFields();drawWheel();
+      });
+      noRepeat.addEventListener('change',()=>{syncFields();drawWheel();setStatus(noRepeat.checked?'已開啟不重複抽籤。':'已關閉不重複抽籤。',true);});
+      sound.addEventListener('change',syncFields);
+      $('#spin-button').addEventListener('click',()=>{
+        if(drawing)return;syncFields();const list=availableStudents();
+        if(!studentsFromText().length){setStatus('請先貼上學生名單，再開始抽籤。');roster.focus();return;}
+        if(!list.length){setStatus('全班都抽過了！重置抽籤狀態後即可再抽一輪。');return;}
+        const winnerIndex=Math.floor(Math.random()*list.length),winner=list[winnerIndex],slice=Math.PI*2/list.length;
+        const target=-(winnerIndex+.5)*slice,extra=(8+Math.floor(Math.random()*4))*Math.PI*2;
+        const delta=mod(target-rotation,Math.PI*2)+extra,start=rotation,duration=4800+Math.random()*700,started=performance.now();
+        drawing=true;spinButton.disabled=true;setStatus('🎡 輪盤轉動中……');
+        let lastTick=started;
+        function frame(now){
+          const t=Math.min(1,(now-started)/duration),ease=1-Math.pow(1-t,4);rotation=start+delta*ease;drawWheel();
+          if(now-lastTick>115&&t<.94){playTick();lastTick=now;}
+          if(t<1){requestAnimationFrame(frame);return;}
+          const p=active(),record={id:winner.id,seat:seatLabel(winner.id),name:winner.name,time:new Intl.DateTimeFormat('zh-TW',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())};
+          p.history.push(record);p.lastPickedId=winner.id;if(!p.drawnIds.includes(winner.id))p.drawnIds.push(winner.id);
+          picked.innerHTML=`<div><small>本次抽中・座號 ${escapeHtml(record.seat)}</small>${escapeHtml(winner.name)}</div>`;
+          renderHistory();drawWheel();setStatus(`🎉 恭喜抽中：${winner.name}`,true);persist();drawing=false;spinButton.disabled=false;
+        }
+        requestAnimationFrame(frame);
+      });
+      $('#copy-results').addEventListener('click',async()=>{
+        const p=active();if(!p.history.length){setStatus('目前沒有抽籤紀錄可以複製。');return;}
+        const content=`【${p.name}】抽籤紀錄\n${p.history.map((entry,i)=>`${i+1}. 座號 ${entry.seat||seatLabel(entry.id)}・${entry.name}${entry.time?`（${entry.time}）`:''}`).join('\n')}`;
+        try{await navigator.clipboard.writeText(content);setStatus('📋 抽籤紀錄已複製！',true);}catch(_){const helper=document.createElement('textarea');helper.value=content;helper.style.position='fixed';helper.style.opacity='0';document.body.append(helper);helper.select();const ok=document.execCommand('copy');helper.remove();setStatus(ok?'📋 抽籤紀錄已複製！':'瀏覽器未允許複製，請手動選取紀錄。',ok);}
+      });
+      $('#reset-state').addEventListener('click',()=>{
+        const p=active();p.drawnIds=[];p.history=[];p.lastPickedId=null;rotation=0;
+        picked.innerHTML='<div><small>本次抽中</small>準備好了嗎？</div>';renderHistory();drawWheel();setStatus('抽籤狀態已重置，班級名單與設定已保留。',true);persist();
+      });
+      window.addEventListener('resize',drawWheel);
+      renderProfile();
+    })();
+  </script>
+</body>
+</html>
+
